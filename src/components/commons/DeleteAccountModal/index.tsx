@@ -11,7 +11,6 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
-import Toast from "react-native-toast-message";
 
 // Contexts
 import { useAuthContext } from "@/src/contexts/AuthContext";
@@ -48,29 +47,31 @@ export function DeleteAccountModal({
 
   const [password, setPassword] = useState("");
 
+  /**
+   * O aviso de erro fica aqui dentro, e não em Toast: no iOS o Toast é
+   * renderizado na raiz do app, que fica atrás do modal nativo, então senha
+   * errada não mostraria nada e o app pareceria travado.
+   */
+  const [errorMessage, setErrorMessage] = useState("");
+
   const handleClose = () => {
     setPassword("");
+    setErrorMessage("");
     onClose();
   };
 
   const handleDelete = async () => {
     if (!password.trim()) {
-      Toast.show({
-        type: "error",
-        text1: t("common.error"),
-        text2: t("profile.deleteAccount.errors.emptyPassword"),
-      });
+      setErrorMessage(t("profile.deleteAccount.errors.emptyPassword"));
       return;
     }
 
     if (!isOnline) {
-      Toast.show({
-        type: "error",
-        text1: t("common.error"),
-        text2: t("profile.deleteAccount.errors.offline"),
-      });
+      setErrorMessage(t("profile.deleteAccount.errors.offline"));
       return;
     }
+
+    setErrorMessage("");
 
     try {
       await deleteAccount(password);
@@ -78,16 +79,11 @@ export function DeleteAccountModal({
       // os dados locais. Aqui só é preciso fechar a folha.
       handleClose();
     } catch (error: any) {
-      const message =
+      setErrorMessage(
         error?.message === "WRONG_CURRENT_PASSWORD"
           ? t("profile.deleteAccount.errors.wrongPassword")
-          : t("profile.deleteAccount.errors.generic");
-
-      Toast.show({
-        type: "error",
-        text1: t("common.error"),
-        text2: message,
-      });
+          : t("profile.deleteAccount.errors.generic"),
+      );
     }
   };
 
@@ -152,12 +148,21 @@ export function DeleteAccountModal({
                 "profile.deleteAccount.confirmPasswordPlaceholder",
               )}
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(value) => {
+                setPassword(value);
+                if (errorMessage) setErrorMessage("");
+              }}
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
               editable={!isLoading}
             />
+
+            {!!errorMessage && (
+              <Text style={styles.errorText} accessibilityRole="alert">
+                {errorMessage}
+              </Text>
+            )}
           </ScrollView>
 
           <View style={styles.footer}>

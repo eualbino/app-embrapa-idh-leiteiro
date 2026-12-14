@@ -51,6 +51,20 @@ export function ProfileEditModal({ visible, onClose }: ProfileEditModalProps) {
     }
   }, [visible, user]);
 
+  /**
+   * O iOS não apresenta dois modais ao mesmo tempo: com este aberto, o modal
+   * de senha ou o de exclusão simplesmente não aparecia, sem erro nenhum. No
+   * Android cada modal é um Dialog e empilha, por isso só quebrava no iPhone.
+   *
+   * A saída é fechar este antes de abrir o próximo, mesmo padrão que
+   * AppBar.handleOpenProfile já usa para sair do menu e entrar aqui. O atraso
+   * cobre a animação de saída; abrir antes dela terminar reproduz o bug.
+   */
+  const openAfterClose = (open: () => void) => {
+    onClose();
+    setTimeout(open, 320);
+  };
+
   const avatarInitials = user?.name
     ? user.name
         .split(" ")
@@ -118,7 +132,9 @@ export function ProfileEditModal({ visible, onClose }: ProfileEditModalProps) {
 
               <TouchableOpacity
                 style={styles.changePasswordButton}
-                onPress={() => setChangePasswordVisible(true)}
+                onPress={() =>
+                  openAfterClose(() => setChangePasswordVisible(true))
+                }
                 activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={t("profile.changePasswordButton")}
@@ -135,7 +151,9 @@ export function ProfileEditModal({ visible, onClose }: ProfileEditModalProps) {
 
               <TouchableOpacity
                 style={styles.deleteAccountButton}
-                onPress={() => setDeleteAccountVisible(true)}
+                onPress={() =>
+                  openAfterClose(() => setDeleteAccountVisible(true))
+                }
                 activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={t("profile.deleteAccountButton")}

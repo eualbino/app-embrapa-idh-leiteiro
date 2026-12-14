@@ -53,6 +53,14 @@ export const styles = StyleSheet.create({
   requirementNotMet: {
     color: theme.colors.state.error,
   },
+  // O erro é mostrado dentro da folha, e não por Toast: no iOS o Toast fica
+  // atrás do modal nativo e o usuário não veria aviso nenhum.
+  errorText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: theme.colors.state.error,
+    marginTop: theme.spacing.sm,
+  },
   footer: {
     flexDirection: "row",
     paddingHorizontal: theme.spacing.lg,

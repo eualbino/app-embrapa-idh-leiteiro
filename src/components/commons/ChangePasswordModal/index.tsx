@@ -11,7 +11,6 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
-import Toast from "react-native-toast-message";
 
 // Context
 import { useAuthContext } from "@/src/contexts/AuthContext";
@@ -50,10 +49,18 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
     [passwordValidation],
   );
 
+  /**
+   * O aviso de erro fica aqui dentro, e não em Toast: no iOS o Toast é
+   * renderizado na raiz do app, que fica atrás do modal nativo, então o
+   * usuário não veria aviso nenhum ao errar a senha atual.
+   */
+  const [errorMessage, setErrorMessage] = useState("");
+
   const resetForm = () => {
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
+    setErrorMessage("");
   };
 
   const handleClose = () => {
@@ -63,46 +70,42 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
 
   const handleSubmit = async () => {
     if (!currentPassword.trim()) {
-      Toast.show({
-        type: "error",
-        text1: t("common.error"),
-        text2: t("profile.changePassword.errors.emptyCurrentPassword"),
-      });
+      setErrorMessage(t("profile.changePassword.errors.emptyCurrentPassword"));
       return;
     }
 
     if (!isPasswordValid) {
-      Toast.show({
-        type: "error",
-        text1: t("common.error"),
-        text2: t("profile.changePassword.errors.invalidPassword"),
-      });
+      setErrorMessage(t("profile.changePassword.errors.invalidPassword"));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      Toast.show({
-        type: "error",
-        text1: t("common.error"),
-        text2: t("profile.changePassword.errors.passwordMismatch"),
-      });
+      setErrorMessage(t("profile.changePassword.errors.passwordMismatch"));
       return;
     }
 
     if (newPassword === currentPassword) {
-      Toast.show({
-        type: "error",
-        text1: t("common.error"),
-        text2: t("profile.changePassword.errors.samePassword"),
-      });
+      setErrorMessage(t("profile.changePassword.errors.samePassword"));
       return;
     }
+
+    setErrorMessage("");
 
     try {
       await changePassword(currentPassword, newPassword);
       handleClose();
-    } catch (error) {
-      console.error("Erro ao alterar senha:", error);
+    } catch (error: any) {
+      // O contexto já avisa por Toast, invisível no iOS enquanto esta folha
+      // está aberta. Por isso o mesmo aviso é repetido aqui dentro.
+      const errorMap: Record<string, string> = {
+        WRONG_CURRENT_PASSWORD: t(
+          "profile.changePassword.errors.wrongCurrentPassword",
+        ),
+        offline: t("profile.changePassword.errors.offline"),
+      };
+      setErrorMessage(
+        errorMap[error?.message] || t("profile.changePassword.errors.generic"),
+      );
     }
   };
 
@@ -220,6 +223,12 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
               autoCorrect={false}
               editable={!isLoading}
             />
+
+            {!!errorMessage && (
+              <Text style={styles.errorText} accessibilityRole="alert">
+                {errorMessage}
+              </Text>
+            )}
           </ScrollView>
 
           <View style={styles.footer}>

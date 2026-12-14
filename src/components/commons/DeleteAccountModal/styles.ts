@@ -58,6 +58,14 @@ export const styles = StyleSheet.create({
     lineHeight: 21,
     color: "#7F231C",
   },
+  // O erro é mostrado dentro da folha, e não por Toast: no iOS o Toast fica
+  // atrás do modal nativo e o usuário não veria aviso nenhum.
+  errorText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: theme.colors.state.error,
+    marginTop: theme.spacing.sm,
+  },
   irreversibleText: {
     fontSize: 14,
     fontWeight: "700",

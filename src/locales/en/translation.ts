@@ -105,9 +105,8 @@ export default {
         warning:
           "This permanently closes your account. You will lose access now.",
         whatIsRemoved:
-          "Your personal data will be removed: name, email and CPF.",
-        whatIsKept:
-          "Farm assessments are kept anonymously, with no link to you, for Embrapa's research.",
+          "Your personal data — name, email and CPF — will be removed by Embrapa, which is notified automatically when you confirm.",
+        whatIsKept: "Farm assessments are kept for Embrapa's research.",
         irreversible: "This cannot be undone.",
         confirmPassword: "Enter your password to confirm",
         confirmPasswordPlaceholder: "Your current password",
@@ -116,7 +115,7 @@ export default {
         cancel: "Cancel",
         successTitle: "Account deleted",
         successMessage:
-          "Your account was closed and your personal data was removed.",
+          "Your account was closed. Embrapa has been notified to remove your personal data.",
         errors: {
           emptyPassword: "Enter your password to confirm the deletion.",
           wrongPassword: "Incorrect password.",

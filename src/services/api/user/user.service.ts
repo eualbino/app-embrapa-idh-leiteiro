@@ -209,13 +209,16 @@ export class UserService {
    * Exigida pela App Store (Guideline 5.1.1(v)) e pelo Google Play: a conta
    * precisa ser encerrada de dentro do app, sem depender de atendimento.
    *
-   * Escopo, por decisão da Embrapa: apaga a CONTA, não os dados de avaliação.
-   * Nome, e-mail e CPF são removidos de `UsuariosCadastro` e de `Users`, e o
-   * acesso é cortado na hora. As propriedades e os índices hídricos ficam,
-   * desvinculados de qualquer dado pessoal, para a pesquisa.
+   * Escopo, por decisão da Embrapa: o app apenas DESATIVA o cadastro
+   * (`stsativo: false`), cortando o acesso na hora. Nada é apagado nem
+   * anonimizado daqui — nome, e-mail e CPF continuam no banco, e a remoção
+   * efetiva é feita pela Embrapa a partir da notificação enviada em
+   * `/solicitarExclusaoConta`.
    *
-   * Por isso a linha em `Users` é anonimizada e NÃO apagada: `Properties.userId`
-   * aponta para ela, e removê-la deixaria as avaliações órfãs.
+   * Atenção ao mexer aqui: a App Store (Guideline 5.1.1(v)) não aceita
+   * desativação como substituto da exclusão. O que sustenta o fluxo diante
+   * da loja é a Embrapa concluir a remoção depois de notificada; se esse
+   * processo deixar de existir, o app volta a precisar apagar os dados.
    *
    * Usa o token do próprio usuário (cliente `api`), nunca o token de admin.
    */
@@ -267,38 +270,22 @@ export class UserService {
       );
     }
 
-    // Valores derivados do id, para não colidir com as constraints de
-    // unicidade de e-mail e matrícula.
-    const anonimo = `removido-${cadastroId}`;
-    const emailAnonimo = `${anonimo}@conta-removida.invalid`;
-
-    // 1º: `Users`, que guarda nome, e-mail e CPF do perfil. A linha permanece
-    // (ver comentário do método) — só os campos pessoais são sobrescritos.
-    // Precisa vir antes de desativar o cadastro, que é o que corta o acesso.
-    await api.post("/update", {
-      entity: "Users",
-      idValue: String(storedProfile.id),
-      data: {
-        id: storedProfile.id,
-        name: "Conta removida",
-        email: emailAnonimo,
-        cpf: null,
-        role: storedProfile.role,
-        createdAt: storedProfile.createdAt,
-        usuariosCadastroId: cadastroId,
-      },
-    });
-
-    // 2º: as credenciais. `stsativo: false` encerra o acesso.
+    // Só desativa o cadastro: `stsativo: false` corta o acesso e é a única
+    // coisa que muda. Os dados pessoais ficam no banco, e quem os remove de
+    // fato é a Embrapa, a partir da notificação enviada acima.
+    //
+    // Os demais campos vão com o valor atual, inalterados, porque `/update`
+    // recebe o registro e não um patch — é a mesma forma usada em
+    // changePassword. `senha` fica de fora de propósito: não temos o valor
+    // armazenado e não há motivo para reescrevê-lo.
     await api.post("/update", {
       entity: "UsuariosCadastro",
       idValue: String(cadastroId),
       data: {
         idt: cadastroId,
-        matricula: anonimo,
-        email: emailAnonimo,
-        nome: "Conta removida",
-        senha: `${anonimo}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        matricula: storedProfile.cpf,
+        email: storedProfile.email,
+        nome: storedProfile.name,
         stsativo: false,
       },
     });

@@ -105,9 +105,9 @@ export default {
         warning:
           "Esta ação encerra sua conta definitivamente. Você perderá o acesso agora.",
         whatIsRemoved:
-          "Serão removidos os seus dados pessoais: nome, e-mail e CPF.",
+          "Seus dados pessoais — nome, e-mail e CPF — serão removidos pela Embrapa, que é avisada automaticamente ao confirmar.",
         whatIsKept:
-          "As avaliações da propriedade são mantidas de forma anônima, sem vínculo com você, para a pesquisa da Embrapa.",
+          "As avaliações da propriedade são mantidas para a pesquisa da Embrapa.",
         irreversible: "Não é possível desfazer.",
         confirmPassword: "Digite sua senha para confirmar",
         confirmPasswordPlaceholder: "Sua senha atual",
@@ -116,7 +116,7 @@ export default {
         cancel: "Cancelar",
         successTitle: "Conta excluída",
         successMessage:
-          "Sua conta foi encerrada e seus dados pessoais foram removidos.",
+          "Sua conta foi encerrada. A Embrapa foi avisada para remover seus dados pessoais.",
         errors: {
           emptyPassword: "Digite sua senha para confirmar a exclusão.",
           wrongPassword: "Senha incorreta.",

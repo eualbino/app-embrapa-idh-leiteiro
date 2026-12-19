@@ -105,9 +105,9 @@ export default {
         warning:
           "Esta acción cierra su cuenta definitivamente. Perderá el acceso ahora.",
         whatIsRemoved:
-          "Se eliminarán sus datos personales: nombre, correo electrónico y CPF.",
+          "Sus datos personales — nombre, correo electrónico y CPF — serán eliminados por Embrapa, que recibe un aviso automático al confirmar.",
         whatIsKept:
-          "Las evaluaciones de la propiedad se mantienen de forma anónima, sin vínculo con usted, para la investigación de Embrapa.",
+          "Las evaluaciones de la propiedad se mantienen para la investigación de Embrapa.",
         irreversible: "No se puede deshacer.",
         confirmPassword: "Escriba su contraseña para confirmar",
         confirmPasswordPlaceholder: "Su contraseña actual",
@@ -116,7 +116,7 @@ export default {
         cancel: "Cancelar",
         successTitle: "Cuenta eliminada",
         successMessage:
-          "Su cuenta fue cerrada y sus datos personales fueron eliminados.",
+          "Su cuenta fue cerrada. Embrapa fue avisada para eliminar sus datos personales.",
         errors: {
           emptyPassword: "Escriba su contraseña para confirmar la eliminación.",
           wrongPassword: "Contraseña incorrecta.",

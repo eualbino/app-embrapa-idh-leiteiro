@@ -217,6 +217,12 @@ export class UserService {
    * Por isso a linha em `Users` é anonimizada e NÃO apagada: `Properties.userId`
    * aponta para ela, e removê-la deixaria as avaliações órfãs.
    *
+   * A remoção acontece aqui, e não por aviso à Embrapa: a API só expõe
+   * /autenticar, /usuario, /gerarSenha, /retrieve, /retrievePage, /update e
+   * /delete. Não há endpoint de notificação, e deixar os dados para alguém
+   * apagar depois seria prometer ao usuário algo que ninguém recebe — além
+   * de virar mera desativação, que a Guideline 5.1.1(v) não aceita.
+   *
    * Usa o token do próprio usuário (cliente `api`), nunca o token de admin.
    */
   static async deleteAccount(currentPassword: string): Promise<void> {
@@ -247,25 +253,6 @@ export class UserService {
     }
 
     const cadastroId = storedProfile.usuariosCadastroId;
-
-    // Avisa a Embrapa antes de anonimizar, enquanto os dados ainda permitem
-    // identificar o cadastro a ser removido. É best-effort de propósito: uma
-    // falha de e-mail não pode impedir o usuário de encerrar a conta, que é
-    // justamente o que as lojas exigem.
-    try {
-      await api.post("/solicitarExclusaoConta", {
-        usuariosCadastroId: cadastroId,
-        usersId: storedProfile.id,
-        nome: storedProfile.name,
-        email: storedProfile.email,
-        solicitadoEm: new Date().toISOString(),
-      });
-    } catch (error: any) {
-      console.error(
-        "Falha ao notificar a Embrapa sobre exclusão de conta. status:",
-        error?.response?.status,
-      );
-    }
 
     // Valores derivados do id, para não colidir com as constraints de
     // unicidade de e-mail e matrícula.

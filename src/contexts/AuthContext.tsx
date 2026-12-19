@@ -264,8 +264,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error("offline");
     }
 
+    // Sem setIsLoading aqui: `isLoading` é o que o ProtectedLayout usa para
+    // trocar a árvore inteira por um spinner. Ligá-lo desmonta a folha que
+    // disparou a chamada, e o resultado não chega a ser mostrado. O botão
+    // usa estado local do próprio modal.
     try {
-      setIsLoading(true);
       await UserService.changePassword(currentPassword, newPassword);
       Toast.show({
         type: "success",
@@ -286,8 +289,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         text2: message,
       });
       throw error;
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -350,9 +351,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * no servidor. O erro é repassado para a tela poder distinguir senha errada.
    */
   const deleteAccount = async (currentPassword: string) => {
+    // Sem setIsLoading aqui, pelo mesmo motivo de changePassword: ligá-lo
+    // faz o ProtectedLayout trocar a árvore por um spinner e desmontar a
+    // folha de exclusão no meio da requisição.
     try {
-      setIsLoading(true);
-
       const userId = user?.id;
       await UserService.deleteAccount(currentPassword);
 
@@ -363,7 +365,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setProperties([]);
 
-      router.replace("/auth-landing");
+      // O ProtectedLayout também manda para "/login" assim que
+      // `isAuthenticated` cai. Navegar para outro destino aqui criava duas
+      // navegações concorrentes e o aviso ROUTE_NAMES_CHANGED.
+      router.replace("/login");
 
       Toast.show({
         type: "success",
@@ -378,8 +383,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           : error?.response?.status,
       );
       throw error;
-    } finally {
-      setIsLoading(false);
     }
   };
 

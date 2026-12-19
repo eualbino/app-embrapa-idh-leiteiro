@@ -42,7 +42,7 @@ export function DeleteAccountModal({
   onClose,
 }: DeleteAccountModalProps) {
   const { t } = useTranslation();
-  const { deleteAccount, isLoading } = useAuthContext();
+  const { deleteAccount } = useAuthContext();
   const { isOnline } = useNetworkStatus();
 
   const [password, setPassword] = useState("");
@@ -53,6 +53,13 @@ export function DeleteAccountModal({
    * errada não mostraria nada e o app pareceria travado.
    */
   const [errorMessage, setErrorMessage] = useState("");
+
+  /**
+   * Carregamento local, não o do contexto: aquele é o mesmo sinal
+   * que o ProtectedLayout usa para trocar a árvore inteira por um spinner, o
+   * que desmontaria esta folha no meio da exclusão.
+   */
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleClose = () => {
     setPassword("");
@@ -72,6 +79,7 @@ export function DeleteAccountModal({
     }
 
     setErrorMessage("");
+    setIsSubmitting(true);
 
     try {
       await deleteAccount(password);
@@ -84,6 +92,8 @@ export function DeleteAccountModal({
           ? t("profile.deleteAccount.errors.wrongPassword")
           : t("profile.deleteAccount.errors.generic"),
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -155,7 +165,7 @@ export function DeleteAccountModal({
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
-              editable={!isLoading}
+              editable={!isSubmitting}
             />
 
             {!!errorMessage && (
@@ -170,7 +180,7 @@ export function DeleteAccountModal({
               style={styles.cancelButton}
               onPress={handleClose}
               activeOpacity={0.7}
-              disabled={isLoading}
+              disabled={isSubmitting}
               accessibilityRole="button"
               accessibilityLabel={t("profile.deleteAccount.cancel")}
             >
@@ -182,17 +192,17 @@ export function DeleteAccountModal({
             <TouchableOpacity
               style={[
                 styles.deleteButton,
-                (isLoading || !password) && styles.deleteButtonDisabled,
+                (isSubmitting || !password) && styles.deleteButtonDisabled,
               ]}
               onPress={handleDelete}
-              disabled={isLoading || !password}
+              disabled={isSubmitting || !password}
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t("profile.deleteAccount.submit")}
-              accessibilityState={{ disabled: isLoading || !password }}
+              accessibilityState={{ disabled: isSubmitting || !password }}
             >
               <Text style={styles.deleteText}>
-                {isLoading
+                {isSubmitting
                   ? t("profile.deleteAccount.submitting")
                   : t("profile.deleteAccount.submit")}
               </Text>

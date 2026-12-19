@@ -28,7 +28,7 @@ interface ChangePasswordModalProps {
 
 export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalProps) {
   const { t } = useTranslation();
-  const { changePassword, isLoading } = useAuthContext();
+  const { changePassword } = useAuthContext();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -55,6 +55,13 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
    * usuário não veria aviso nenhum ao errar a senha atual.
    */
   const [errorMessage, setErrorMessage] = useState("");
+
+  /**
+   * Carregamento local, não o do contexto: aquele é o mesmo sinal que o
+   * ProtectedLayout usa para trocar a árvore inteira por um spinner, o que
+   * desmontaria esta folha no meio da requisição.
+   */
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const resetForm = () => {
     setCurrentPassword("");
@@ -90,6 +97,7 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
     }
 
     setErrorMessage("");
+    setIsSubmitting(true);
 
     try {
       await changePassword(currentPassword, newPassword);
@@ -106,6 +114,8 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
       setErrorMessage(
         errorMap[error?.message] || t("profile.changePassword.errors.generic"),
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -141,7 +151,7 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
-              editable={!isLoading}
+              editable={!isSubmitting}
             />
 
             <Input
@@ -152,7 +162,7 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
-              editable={!isLoading}
+              editable={!isSubmitting}
             />
 
             <View style={styles.passwordRequirements}>
@@ -221,7 +231,7 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
-              editable={!isLoading}
+              editable={!isSubmitting}
             />
 
             {!!errorMessage && (
@@ -236,7 +246,7 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
               style={styles.cancelButton}
               onPress={handleClose}
               activeOpacity={0.7}
-              disabled={isLoading}
+              disabled={isSubmitting}
             >
               <Text style={styles.cancelText}>{t("common.cancel")}</Text>
             </TouchableOpacity>
@@ -244,7 +254,7 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
               style={styles.saveButton}
               onPress={handleSubmit}
               disabled={
-                isLoading ||
+                isSubmitting ||
                 !currentPassword ||
                 !isPasswordValid ||
                 newPassword !== confirmPassword
@@ -252,7 +262,7 @@ export function ChangePasswordModal({ visible, onClose }: ChangePasswordModalPro
               activeOpacity={0.7}
             >
               <Text style={styles.saveText}>
-                {isLoading
+                {isSubmitting
                   ? t("profile.changePassword.submitting")
                   : t("profile.changePassword.submit")}
               </Text>
